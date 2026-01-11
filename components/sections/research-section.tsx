@@ -7,25 +7,12 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 
 const researchPapers = [
   {
-    title: "Optimizing Distributed Systems for Edge Computing",
+    title: "HoloSphere A Platform for Converting Messages into Holographic Communication",
     description:
-      "This paper explores novel approaches to optimize distributed system architectures for edge computing environments, focusing on latency reduction and resource efficiency.",
+      "This study presents a web browser-enabled video messaging platform that converts traditional two-dimensional messaging into an engaging hologram-like visual communication. The system allows users to capture audio-video messages within a browser utilizing WebRTC and the MediaRecorder API. These recorded videos are then compressed, safely saved on cloud storage and displayed on the recipient's device through Three.js/WebGL creating a floating hologram effect based on the Pepper's Ghost illusion. The optional background elimination enhances authenticity by enabling users to look like floating holograms. In contrast to AR/VR technologies that need dedicated equipment the suggested approach is lightweight compatible with multiple devices and adaptable, for upcoming mixed-reality interactions. This study assesses its design, development process, efficiency indicators and prospective influence on digital communication",
     year: 2025,
-    link: "#",
-  },
-  {
-    title: "Machine Learning Approaches for Code Quality Prediction",
-    description:
-      "A comprehensive study on using machine learning models to predict code quality metrics and identify potential defects early in the development cycle.",
-    year: 2024,
-    link: "#",
-  },
-  {
-    title: "Scalable Database Architectures for Real-time Analytics",
-    description:
-      "Research on designing database systems that can handle high-throughput real-time analytics workloads while maintaining consistency guarantees.",
-    year: 2024,
-    link: "#",
+    month : "December",
+    link: "https://www.researchgate.net/publication/398952542_HoloSphere_A_Platform_for_Converting_Messages_into_Holographic_Communication?channel=doi&amp;linkId=694963a327359023a00ef61f&amp;showFulltext=true",
   },
 ]
 
@@ -58,7 +45,7 @@ export function ResearchSection() {
                         <div className="p-2 bg-secondary rounded-lg">
                           <FileText className="h-5 w-5 text-foreground" />
                         </div>
-                        <span className="text-sm font-medium text-muted-foreground">{paper.year}</span>
+                        <span className="text-sm font-medium text-muted-foreground">{paper.month} {paper.year}</span>
                       </div>
                     </div>
                     <CardTitle className="text-xl font-semibold text-foreground mt-4">{paper.title}</CardTitle>
@@ -69,7 +56,7 @@ export function ResearchSection() {
                   <CardContent>
                     <div className="flex gap-3">
                       <Button variant="outline" size="sm" asChild>
-                        <a href={paper.link}>
+                        <a href={paper.link} target="_blank" rel="noopener noreferrer">
                           <ExternalLink className="mr-2 h-4 w-4" />
                           View Paper
                         </a>
@@ -80,7 +67,7 @@ export function ResearchSection() {
                           Download PDF
                         </a>
                       </Button>
-                    </div>
+                    </div> 
                   </CardContent>
                 </Card>
               </motion.div>

@@ -106,10 +106,10 @@ export function ContactSection() {
                     <div className="p-2 bg-secondary rounded-lg group-hover:bg-accent transition-colors">
                       <Mail className="h-5 w-5" />
                     </div>
-                    <span>hello@atulshukla.com</span>
+                    <span>atulshukla1021@gmail.com</span>
                   </a>
                   <a
-                    href="https://github.com"
+                    href="https://github.com/shuklatul1021"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="flex items-center gap-3 text-muted-foreground hover:text-foreground transition-colors group"
@@ -120,7 +120,7 @@ export function ContactSection() {
                     <span>GitHub</span>
                   </a>
                   <a
-                    href="https://linkedin.com"
+                    href="https://www.linkedin.com/in/atul-shukla-2584b8287/"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="flex items-center gap-3 text-muted-foreground hover:text-foreground transition-colors group"
@@ -131,7 +131,7 @@ export function ContactSection() {
                     <span>LinkedIn</span>
                   </a>
                   <a
-                    href="https://twitter.com"
+                    href="https://x.com/atulshukla1029"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="flex items-center gap-3 text-muted-foreground hover:text-foreground transition-colors group"

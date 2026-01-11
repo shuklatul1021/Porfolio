@@ -4,31 +4,21 @@ import { motion } from "framer-motion"
 import { ArrowRight, Calendar } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { useRouter } from "next/navigation"
 
 const blogPosts = [
   {
-    title: "Understanding System Design: A Practical Guide",
+    title: "Database Sharding Strategies: A Practical Guide with PostgreSQL and Cloud Spanner",
     excerpt:
-      "A comprehensive introduction to system design principles, covering scalability, reliability, and maintainability patterns.",
+      "As your application grows from thousands to millions of users, you'll eventually hit a wall where vertical scaling (adding more CPU, RAM, disk) becomes prohibitively expensive or simply impossible. This is where database sharding comes in—the practice of horizontally partitioning your data across multiple database instances.In this guide, I'll share practical insights from implementing sharding strategies in production systems using PostgreSQL and Google Cloud Spanner, including the pitfalls to avoid and when each approach makes sense.",
     date: "2026-01-05",
-    slug: "system-design-guide",
-  },
-  {
-    title: "Building Scalable APIs with Go",
-    excerpt:
-      "Learn how to design and implement high-performance RESTful APIs using Go and best practices for production environments.",
-    date: "2025-12-20",
-    slug: "scalable-apis-go",
-  },
-  {
-    title: "The Future of AI in Software Development",
-    excerpt: "Exploring how artificial intelligence is transforming the way we write, review, and maintain code.",
-    date: "2025-12-10",
-    slug: "ai-software-development",
-  },
+    slug: "database-sharding-strategies",
+    link : "/blog/database-sharding-strategies",
+  }
 ]
 
 export function BlogSection() {
+  const router = useRouter()
   return (
     <section id="blog" className="py-24 bg-secondary/30">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
@@ -68,7 +58,7 @@ export function BlogSection() {
                     <CardDescription className="text-muted-foreground leading-relaxed">{post.excerpt}</CardDescription>
                   </CardHeader>
                   <CardContent>
-                    <Button variant="ghost" className="p-0 h-auto text-foreground hover:text-muted-foreground">
+                    <Button variant="ghost" className="p-0 h-auto text-foreground hover:text-muted-foreground" onClick={()=> router.push(post.link ? post.link : `/blog/${post.slug}`)}>
                       Read More
                       <ArrowRight className="ml-2 h-4 w-4" />
                     </Button>
