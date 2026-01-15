@@ -14,6 +14,14 @@ const blogPosts = [
     date: "2026-01-05",
     slug: "database-sharding-strategies",
     link : "/blog/database-sharding-strategies",
+  },
+  {
+    title: "My GitHub Actions CI/CD Pipeline Template for Multi-Environment Deployments",
+    excerpt:
+      "After countless iterations, failed deployments, and late-night debugging sessions, I've refined a GitHub Actions CI/CD pipeline that's been running reliably in production for over a year. This template handles everything from code linting to multi-environment deployments across development, staging, and production.",
+    date: "2026-01-16",
+    slug: "github-actions-cicd-pipeline-template",
+    link : "/blog/github-actions-cicd-pipeline-template",
   }
 ]
 
