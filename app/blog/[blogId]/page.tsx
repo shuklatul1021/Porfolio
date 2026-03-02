@@ -85,7 +85,7 @@ export default async function BlogView({
     author: {
       "@type": "Person",
       name: blog.author,
-      url: "https://atulshukla.dev",
+      url: "https://atul.life",
     },
     publisher: {
       "@type": "Person",
@@ -94,10 +94,10 @@ export default async function BlogView({
     description:
       blog.content.find((b) => b.type === "paragraph")?.content || blog.title,
     keywords: blog.tags.join(", "),
-    url: `https://atulshukla.dev/blog/${blogId}`,
+    url: `https://atul.life/blog/${blogId}`,
     mainEntityOfPage: {
       "@type": "WebPage",
-      "@id": `https://atulshukla.dev/blog/${blogId}`,
+      "@id": `https://atul.life/blog/${blogId}`,
     },
   };
 

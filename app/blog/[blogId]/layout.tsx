@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { blogData } from "@/components/blogs/blog";
 
-const baseUrl = "https://atulshukla.dev";
+const baseUrl = "https://atul.life";
 
 export async function generateMetadata({
   params,

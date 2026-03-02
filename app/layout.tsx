@@ -8,7 +8,7 @@ import "./globals.css";
 const _inter = Inter({ subsets: ["latin"] });
 const _geistMono = Geist_Mono({ subsets: ["latin"] });
 
-const baseUrl = "https://atulshukla.dev";
+const baseUrl = "https://atul.life";
 
 export const metadata: Metadata = {
   metadataBase: new URL(baseUrl),
@@ -142,6 +142,11 @@ export default function RootLayout({
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }}
+        />
+        <script
+          async
+          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2699219088015803"
+          crossOrigin="anonymous"
         />
       </head>
       <body className="font-sans antialiased">

@@ -7,6 +7,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "database-sharding-strategies",
     "github-actions-cicd-pipeline-template",
     "create-dockerfile-nextjs-pnpm-npm",
+    "dockerfile-nextjs-with-and-without-orm",
   ];
 
   const blogEntries: MetadataRoute.Sitemap = blogSlugs.map((slug) => ({
@@ -22,6 +23,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       lastModified: new Date(),
       changeFrequency: "weekly",
       priority: 1,
+    },
+    {
+      url: `${baseUrl}/resume`,
+      lastModified: new Date(),
+      changeFrequency: "monthly",
+      priority: 0.7,
     },
     ...blogEntries,
   ];

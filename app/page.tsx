@@ -7,7 +7,6 @@ import { BlogSection } from "@/components/sections/blog-section";
 import { ResearchSection } from "@/components/sections/research-section";
 import { ExperienceSection } from "@/components/sections/experience-section";
 import { ContactSection } from "@/components/sections/contact-section";
-import { ResumeSection } from "@/components/sections/resume-section";
 
 export default function Home() {
   return (
@@ -16,7 +15,6 @@ export default function Home() {
       <main>
         <HeroSection />
         <AboutSection />
-        <ResumeSection />
         <ProjectsSection />
         <BlogSection />
         <ResearchSection />

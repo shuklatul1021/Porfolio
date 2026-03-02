@@ -15,12 +15,12 @@ import { useRouter } from "next/navigation";
 const blogPosts = [
   {
     title:
-      "Create a Dockerfile for Next.js — Using pnpm and Without pnpm (npm)",
+      "Writing a Dockerfile for Next.js — With ORM (Prisma / Drizzle) and Without ORM",
     excerpt:
-      "Containerizing your Next.js application with Docker is essential for consistent deployments, CI/CD pipelines, and production-ready infrastructure. In this guide, I'll walk you through creating optimized, production-grade Dockerfiles for Next.js — one using pnpm and another using npm. Both leverage multi-stage builds to keep the final image size minimal.",
+      "Containerizing a Next.js application with Docker seems straightforward — until you add an ORM like Prisma or Drizzle into the mix. In this guide, I'll walk you through three production-grade Dockerfiles: one for a plain Next.js app without an ORM, one using Prisma ORM, and one using Drizzle ORM.",
     date: "2026-03-02",
-    slug: "create-dockerfile-nextjs-pnpm-npm",
-    link: "/blog/create-dockerfile-nextjs-pnpm-npm",
+    slug: "dockerfile-nextjs-with-and-without-orm",
+    link: "/blog/dockerfile-nextjs-with-and-without-orm",
   },
   {
     title:

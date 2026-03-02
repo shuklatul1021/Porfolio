@@ -1,13 +1,16 @@
-"use client"
+"use client";
 
-import { motion } from "framer-motion"
-import { ArrowRight, FileText } from "lucide-react"
-import { Button } from "@/components/ui/button"
-import Image from "next/image"
+import { motion } from "framer-motion";
+import { ArrowRight, FileText } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import Image from "next/image";
 
 export function HeroSection() {
   return (
-    <section id="home" className="min-h-screen flex items-center justify-center pt-16">
+    <section
+      id="home"
+      className="min-h-screen flex items-center justify-center pt-16"
+    >
       <div className="mx-auto max-w-6xl px-4 sm:px-6 py-20">
         <div className="grid lg:grid-cols-2 gap-12 items-center">
           <motion.div
@@ -26,8 +29,9 @@ export function HeroSection() {
               Software Developer | System Designer | Research Enthusiast
             </p>
             <p className="text-base text-muted-foreground mb-10 leading-relaxed max-w-lg">
-              I build accessible, pixel-perfect digital experiences for the web. Passionate about crafting software that
-              blends thoughtful design with robust engineering.
+              I build accessible, pixel-perfect digital experiences for the web.
+              Passionate about crafting software that blends thoughtful design
+              with robust engineering.
             </p>
             <div className="flex flex-wrap gap-4">
               <Button size="lg" asChild>
@@ -40,6 +44,12 @@ export function HeroSection() {
                 <a href="#blog">
                   <FileText className="mr-2 h-4 w-4" />
                   Read Blog
+                </a>
+              </Button>
+              <Button size="lg" variant="outline" asChild>
+                <a href="/resume">
+                  <FileText className="mr-2 h-4 w-4" />
+                  View Resume
                 </a>
               </Button>
             </div>
@@ -63,12 +73,14 @@ export function HeroSection() {
                 />
               </div>
               <div className="absolute -bottom-4 -right-4 w-24 h-24 bg-primary rounded-full flex items-center justify-center">
-                <span className="text-primary-foreground text-xs font-medium text-center px-2">Open to Work</span>
+                <span className="text-primary-foreground text-xs font-medium text-center px-2">
+                  Open to Work
+                </span>
               </div>
             </div>
           </motion.div>
         </div>
       </div>
     </section>
-  )
+  );
 }
