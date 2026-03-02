@@ -1146,4 +1146,313 @@ jobs:
       "Best Practices",
     ],
   },
+
+  "create-dockerfile-nextjs-pnpm-npm": {
+    title:
+      "Create a Dockerfile for Next.js — Using pnpm and Without pnpm (npm)",
+    date: "2026-03-02",
+    readTime: "12 min read",
+    author: "Atul Shukla",
+    content: [
+      {
+        type: "paragraph",
+        content:
+          "Containerizing your Next.js application with Docker is essential for consistent deployments, CI/CD pipelines, and production-ready infrastructure. In this guide, I'll walk you through creating optimized, production-grade Dockerfiles for Next.js — one using **pnpm** and another using **npm**. Both leverage multi-stage builds to keep the final image size minimal.",
+      },
+      {
+        type: "paragraph",
+        content:
+          "Whether you're deploying to AWS ECS, Google Cloud Run, Kubernetes, or any container orchestration platform, these Dockerfiles will give you a solid starting point.",
+      },
+
+      { type: "heading", content: "Why Docker for Next.js?", level: 1 },
+      {
+        type: "paragraph",
+        content:
+          "Before diving into the Dockerfiles, let's understand why containerizing Next.js matters:",
+      },
+      {
+        type: "list",
+        content: "Benefits of Docker for Next.js",
+        items: [
+          "**Consistent environments:** Eliminate the 'works on my machine' problem across dev, staging, and production",
+          "**Reproducible builds:** Every build produces the exact same image, ensuring reliable deployments",
+          "**Scalability:** Easily scale horizontally behind a load balancer with identical containers",
+          "**Isolation:** Your app runs in its own container with its own dependencies, avoiding conflicts",
+          "**CI/CD friendly:** Seamlessly integrates with GitHub Actions, GitLab CI, and other pipelines",
+        ],
+      },
+
+      { type: "heading", content: "Prerequisites", level: 1 },
+      {
+        type: "list",
+        content: "What you need",
+        items: [
+          "Docker installed on your machine (Docker Desktop or Docker Engine)",
+          "A Next.js project (v13+ with App Router or Pages Router)",
+          "Basic understanding of Docker concepts (images, containers, layers)",
+          "next.config.mjs configured with `output: 'standalone'` (we'll cover this)",
+        ],
+      },
+
+      {
+        type: "heading",
+        content: "Step 1: Configure Next.js for Standalone Output",
+        level: 1,
+      },
+      {
+        type: "paragraph",
+        content:
+          "First, you need to enable standalone output mode in your Next.js config. This tells Next.js to create a self-contained build that includes only the necessary node_modules, dramatically reducing your Docker image size.",
+      },
+      {
+        type: "code",
+        language: "javascript",
+        content: `/** @type {import('next').NextConfig} */\nconst nextConfig = {\n  output: 'standalone',\n  // ... your other config options\n}\n\nexport default nextConfig`,
+      },
+      {
+        type: "paragraph",
+        content:
+          "The `standalone` output mode creates a **minimal server** at `.next/standalone` that can run without installing `node_modules`. The output includes a `server.js` file that replaces `next start` and reduces the production image from ~1GB to ~100-200MB.",
+      },
+
+      { type: "heading", content: "Step 2: Create .dockerignore", level: 1 },
+      {
+        type: "paragraph",
+        content:
+          "A proper `.dockerignore` file prevents unnecessary files from being copied into your Docker image, speeding up builds and reducing image size:",
+      },
+      {
+        type: "code",
+        language: "plaintext",
+        content: `# Dependencies\nnode_modules\n\n# Build output\n.next\nout\n\n# Version control\n.git\n.gitignore\n\n# IDE\n.vscode\n.idea\n*.swp\n*.swo\n\n# OS\n.DS_Store\nThumbs.db\n\n# Environment files\n.env*.local\n\n# Debug\nnpm-debug.log*\nyarn-debug.log*\nyarn-error.log*\n\n# Docker\nDockerfile*\ndocker-compose*\n.dockerignore\n\n# Documentation\nREADME.md\nLICENSE`,
+      },
+
+      {
+        type: "heading",
+        content: "Dockerfile with pnpm (Recommended)",
+        level: 1,
+      },
+      {
+        type: "paragraph",
+        content:
+          "**pnpm** is my preferred package manager for Next.js projects. It's faster, uses less disk space via content-addressable storage, and has strict dependency resolution that prevents phantom dependencies. Here's a production-optimized Dockerfile:",
+      },
+      {
+        type: "code",
+        language: "dockerfile",
+        content: `# ---- Stage 1: Install dependencies ----\nFROM node:20-alpine AS deps\nRUN apk add --no-cache libc6-compat\nWORKDIR /app\n\n# Enable corepack for pnpm\nRUN corepack enable && corepack prepare pnpm@latest --activate\n\n# Copy package files\nCOPY package.json pnpm-lock.yaml ./\n\n# Install dependencies (frozen lockfile for reproducibility)\nRUN pnpm install --frozen-lockfile\n\n# ---- Stage 2: Build the application ----\nFROM node:20-alpine AS builder\nRUN apk add --no-cache libc6-compat\nWORKDIR /app\n\nRUN corepack enable && corepack prepare pnpm@latest --activate\n\n# Copy dependencies from deps stage\nCOPY --from=deps /app/node_modules ./node_modules\nCOPY . .\n\n# Set environment variables for build\nENV NEXT_TELEMETRY_DISABLED=1\nENV NODE_ENV=production\n\n# Build the Next.js application\nRUN pnpm build\n\n# ---- Stage 3: Production runner ----\nFROM node:20-alpine AS runner\nWORKDIR /app\n\nENV NODE_ENV=production\nENV NEXT_TELEMETRY_DISABLED=1\n\n# Create non-root user for security\nRUN addgroup --system --gid 1001 nodejs\nRUN adduser --system --uid 1001 nextjs\n\n# Copy the standalone build output\nCOPY --from=builder /app/public ./public\nCOPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./\nCOPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static\n\n# Switch to non-root user\nUSER nextjs\n\nEXPOSE 3000\nENV PORT=3000\nENV HOSTNAME="0.0.0.0"\n\n# Start the server\nCMD ["node", "server.js"]`,
+      },
+
+      { type: "heading", content: "Understanding Each Stage", level: 2 },
+      {
+        type: "list",
+        content: "Multi-stage build breakdown",
+        items: [
+          "**Stage 1 (deps):** Installs only dependencies. This layer is cached and only rebuilds when package.json or pnpm-lock.yaml changes",
+          "**Stage 2 (builder):** Copies source code and builds the Next.js app. Rebuilds when any source file changes",
+          "**Stage 3 (runner):** Minimal production image with only the standalone output. No dev dependencies, no source code, no build tools",
+        ],
+      },
+
+      { type: "heading", content: "Why pnpm is Great for Docker", level: 2 },
+      {
+        type: "list",
+        content: "pnpm advantages in Docker",
+        items: [
+          "**Faster installs:** pnpm's content-addressable store means faster `pnpm install` in Docker builds",
+          "**Strict dependencies:** No phantom dependencies that could cause runtime errors in production",
+          "**Smaller node_modules:** Hard links and symlinks reduce disk usage in the deps stage",
+          "**Built-in corepack support:** Node.js 16+ includes corepack, making pnpm setup seamless",
+        ],
+      },
+
+      {
+        type: "heading",
+        content: "Dockerfile with npm (Without pnpm)",
+        level: 1,
+      },
+      {
+        type: "paragraph",
+        content:
+          "If your project uses **npm** instead of pnpm, here's the equivalent optimized Dockerfile. The structure is similar but uses npm-specific commands:",
+      },
+      {
+        type: "code",
+        language: "dockerfile",
+        content: `# ---- Stage 1: Install dependencies ----\nFROM node:20-alpine AS deps\nRUN apk add --no-cache libc6-compat\nWORKDIR /app\n\n# Copy package files\nCOPY package.json package-lock.json ./\n\n# Install dependencies (ci for clean, reproducible installs)\nRUN npm ci\n\n# ---- Stage 2: Build the application ----\nFROM node:20-alpine AS builder\nRUN apk add --no-cache libc6-compat\nWORKDIR /app\n\n# Copy dependencies from deps stage\nCOPY --from=deps /app/node_modules ./node_modules\nCOPY . .\n\n# Set environment variables for build\nENV NEXT_TELEMETRY_DISABLED=1\nENV NODE_ENV=production\n\n# Build the Next.js application\nRUN npm run build\n\n# ---- Stage 3: Production runner ----\nFROM node:20-alpine AS runner\nWORKDIR /app\n\nENV NODE_ENV=production\nENV NEXT_TELEMETRY_DISABLED=1\n\n# Create non-root user for security\nRUN addgroup --system --gid 1001 nodejs\nRUN adduser --system --uid 1001 nextjs\n\n# Copy the standalone build output\nCOPY --from=builder /app/public ./public\nCOPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./\nCOPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static\n\n# Switch to non-root user\nUSER nextjs\n\nEXPOSE 3000\nENV PORT=3000\nENV HOSTNAME="0.0.0.0"\n\n# Start the server\nCMD ["node", "server.js"]`,
+      },
+
+      {
+        type: "heading",
+        content: "Key Difference: npm ci vs npm install",
+        level: 2,
+      },
+      {
+        type: "paragraph",
+        content:
+          "In the npm Dockerfile, we use `npm ci` instead of `npm install`. Here's why:",
+      },
+      {
+        type: "list",
+        content: "npm ci vs npm install",
+        items: [
+          "**npm ci** deletes node_modules and installs from package-lock.json exactly — no surprises",
+          "**npm install** may update the lockfile and resolve different versions",
+          "**npm ci** is faster in CI/CD environments because it skips dependency resolution",
+          "Always use **npm ci** in Dockerfiles for reproducible builds",
+        ],
+      },
+
+      {
+        type: "heading",
+        content: "Building and Running the Docker Image",
+        level: 1,
+      },
+      {
+        type: "paragraph",
+        content:
+          "Now let's build and run the Docker image. The commands are the same regardless of which Dockerfile you chose:",
+      },
+      {
+        type: "code",
+        language: "bash",
+        content: `# Build the Docker image\ndocker build -t my-nextjs-app .\n\n# Run the container\ndocker run -p 3000:3000 my-nextjs-app\n\n# Run in detached mode\ndocker run -d -p 3000:3000 --name nextjs-app my-nextjs-app\n\n# Check container logs\ndocker logs nextjs-app`,
+      },
+
+      { type: "heading", content: "Passing Environment Variables", level: 2 },
+      {
+        type: "paragraph",
+        content:
+          "For runtime environment variables (like API URLs), pass them when running the container:",
+      },
+      {
+        type: "code",
+        language: "bash",
+        content: `# Pass individual variables\ndocker run -p 3000:3000 \\\n  -e DATABASE_URL="postgresql://..." \\\n  -e NEXT_PUBLIC_API_URL="https://api.example.com" \\\n  my-nextjs-app\n\n# Use an env file\ndocker run -p 3000:3000 --env-file .env.production my-nextjs-app`,
+      },
+      {
+        type: "paragraph",
+        content:
+          "**Important:** Variables prefixed with `NEXT_PUBLIC_` are embedded at build time. If you need them to be dynamic at runtime, you'll need to use Next.js runtime configuration or server-side environment variables.",
+      },
+
+      { type: "heading", content: "Docker Compose Setup", level: 1 },
+      {
+        type: "paragraph",
+        content:
+          "For a complete development and production setup, here's a `docker-compose.yml` that works with either Dockerfile:",
+      },
+      {
+        type: "code",
+        language: "yaml",
+        content: `version: '3.8'\n\nservices:\n  nextjs-app:\n    build:\n      context: .\n      dockerfile: Dockerfile\n    ports:\n      - "3000:3000"\n    environment:\n      - NODE_ENV=production\n      - DATABASE_URL=\${DATABASE_URL}\n    restart: unless-stopped\n    healthcheck:\n      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:3000/"]\n      interval: 30s\n      timeout: 10s\n      retries: 3\n      start_period: 40s`,
+      },
+
+      { type: "heading", content: "Optimization Tips", level: 1 },
+
+      { type: "heading", content: "1. Layer Caching", level: 2 },
+      {
+        type: "paragraph",
+        content:
+          "The multi-stage build is designed for optimal Docker layer caching. Package files are copied first, so the dependency install layer is cached unless `package.json` or lockfile changes. Source code changes only rebuild from Stage 2.",
+      },
+
+      { type: "heading", content: "2. Image Size Comparison", level: 2 },
+      {
+        type: "code",
+        language: "plaintext",
+        content: `# Without standalone output\nmy-nextjs-app    naive-build     ~1.2GB\n\n# With standalone output (our approach)\nmy-nextjs-app    optimized       ~150MB\n\n# That's an 87% reduction in image size!`,
+      },
+
+      { type: "heading", content: "3. Security Best Practices", level: 2 },
+      {
+        type: "list",
+        content: "Security tips",
+        items: [
+          "**Non-root user:** We create a dedicated `nextjs` user — never run as root in production",
+          "**Alpine base:** Minimal attack surface compared to full Debian/Ubuntu images",
+          "**No dev dependencies:** Only production files are in the final stage",
+          "**No source code:** The runner stage only contains compiled output",
+          "**Pinned versions:** Use specific Node.js versions (e.g., `node:20.11-alpine`) in production",
+        ],
+      },
+
+      {
+        type: "heading",
+        content: "Common Issues and Troubleshooting",
+        level: 1,
+      },
+      {
+        type: "list",
+        content: "Common issues",
+        items: [
+          "**'standalone' directory not found:** Make sure `output: 'standalone'` is in your next.config.mjs and you've rebuilt",
+          "**Static files 404:** Ensure you copy both `.next/standalone` AND `.next/static` to the runner stage",
+          "**Public files missing:** Don't forget to COPY the `public` folder to the runner stage",
+          "**pnpm not found:** Ensure corepack is enabled with `corepack enable` before using pnpm",
+          "**Permission denied:** Check that files are owned by the nextjs user with `--chown=nextjs:nodejs`",
+          "**Large image size:** Verify your .dockerignore is excluding node_modules and .next",
+        ],
+      },
+
+      {
+        type: "heading",
+        content: "Quick Reference: pnpm vs npm Dockerfile",
+        level: 1,
+      },
+      {
+        type: "code",
+        language: "plaintext",
+        content: `Feature              | pnpm Dockerfile          | npm Dockerfile\n---------------------|--------------------------|--------------------------\nPackage manager      | pnpm (via corepack)      | npm (built-in)\nLock file            | pnpm-lock.yaml           | package-lock.json\nInstall command      | pnpm install --frozen    | npm ci\nBuild command        | pnpm build               | npm run build\nSetup required       | corepack enable          | None\nInstall speed        | Faster                   | Slower\nDisk usage           | Lower                    | Higher\nStrict deps          | Yes                      | No`,
+      },
+
+      { type: "heading", content: "Conclusion", level: 1 },
+      {
+        type: "paragraph",
+        content:
+          "Both Dockerfiles use the same multi-stage build pattern for optimal image size and security. The key takeaways:",
+      },
+      {
+        type: "list",
+        content: "Key takeaways",
+        items: [
+          "Always use `output: 'standalone'` in your Next.js config for Docker builds",
+          "Multi-stage builds drastically reduce final image size (~87% smaller)",
+          "Use `pnpm install --frozen-lockfile` or `npm ci` for reproducible installs",
+          "Run as a non-root user for security",
+          "Use `.dockerignore` to speed up builds and reduce context size",
+          "pnpm is recommended for faster installs and stricter dependency management",
+        ],
+      },
+      {
+        type: "paragraph",
+        content:
+          "Choose pnpm if you want faster builds and stricter dependency management. Use npm if your project already relies on it. Either way, these Dockerfiles give you a production-ready setup.",
+      },
+
+      { type: "heading", content: "Resources", level: 2 },
+      {
+        type: "list",
+        content: "Helpful links",
+        items: [
+          "Next.js Standalone Output Docs: https://nextjs.org/docs/app/api-reference/config/next-config-js/output",
+          "Docker Multi-Stage Builds: https://docs.docker.com/build/building/multi-stage/",
+          "pnpm Documentation: https://pnpm.io/",
+          "Node.js Docker Best Practices: https://github.com/nodejs/docker-node/blob/main/docs/BestPractices.md",
+          "Next.js Docker Example: https://github.com/vercel/next.js/tree/canary/examples/with-docker",
+        ],
+      },
+    ],
+    tags: [
+      "Docker",
+      "Next.js",
+      "pnpm",
+      "npm",
+      "DevOps",
+      "Containerization",
+      "Deployment",
+      "Best Practices",
+    ],
+  },
 };

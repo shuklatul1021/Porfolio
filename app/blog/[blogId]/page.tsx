@@ -75,8 +75,38 @@ export default async function BlogView({
     notFound();
   }
 
+  // Blog article structured data for SEO
+  const blogJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    headline: blog.title,
+    datePublished: blog.date,
+    dateModified: blog.date,
+    author: {
+      "@type": "Person",
+      name: blog.author,
+      url: "https://atulshukla.dev",
+    },
+    publisher: {
+      "@type": "Person",
+      name: blog.author,
+    },
+    description:
+      blog.content.find((b) => b.type === "paragraph")?.content || blog.title,
+    keywords: blog.tags.join(", "),
+    url: `https://atulshukla.dev/blog/${blogId}`,
+    mainEntityOfPage: {
+      "@type": "WebPage",
+      "@id": `https://atulshukla.dev/blog/${blogId}`,
+    },
+  };
+
   return (
     <div className="min-h-screen bg-background">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(blogJsonLd) }}
+      />
       {/* Header */}
       <motion.div
         initial={{ opacity: 0, y: -20 }}
@@ -206,7 +236,7 @@ export default async function BlogView({
                           >
                             {part}
                           </strong>
-                        )
+                        ),
                       )}
                     </li>
                   ))}
@@ -227,7 +257,7 @@ export default async function BlogView({
                     <strong key={i} className="font-semibold text-foreground">
                       {part}
                     </strong>
-                  )
+                  ),
                 )}
               </p>
             );
