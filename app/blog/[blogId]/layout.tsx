@@ -41,7 +41,7 @@ export async function generateMetadata({
       tags: blog.tags,
       images: [
         {
-          url: "/ceo.jpg",
+          url: blog.image || "/ceo.jpg",
           width: 320,
           height: 320,
           alt: blog.title,
@@ -52,7 +52,7 @@ export async function generateMetadata({
       card: "summary_large_image",
       title: blog.title,
       description,
-      images: ["/ceo.jpg"],
+      images: [blog.image || "/ceo.jpg"],
     },
     robots: {
       index: true,

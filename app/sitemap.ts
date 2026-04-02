@@ -4,6 +4,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = "https://atul.life";
 
   const blogSlugs = [
+    "why-ai-cannot-replace-humans",
     "database-sharding-strategies",
     "github-actions-cicd-pipeline-template",
     "create-dockerfile-nextjs-pnpm-npm",

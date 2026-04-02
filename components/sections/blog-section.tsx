@@ -14,6 +14,14 @@ import { useRouter } from "next/navigation";
 
 const blogPosts = [
   {
+    title: "Why AI Cannot Replace Humans",
+    excerpt:
+      "AI can ship code at incredible speed, but accountability, judgment, and ownership still belong to people. From long debugging marathons to incidents often linked to vibe-coded products, this article explains why human engineers remain non-negotiable in production software.",
+    date: "2026-04-02",
+    slug: "why-ai-cannot-replace-humans",
+    link: "/blog/why-ai-cannot-replace-humans",
+  },
+  {
     title:
       "Writing a Dockerfile for Next.js — With ORM (Prisma / Drizzle) and Without ORM",
     excerpt:

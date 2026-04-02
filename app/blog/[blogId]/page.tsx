@@ -5,6 +5,7 @@ import { Calendar, Clock, ArrowLeft, Share2, Copy, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
 import { notFound } from "next/navigation";
+import Image from "next/image";
 import { JSX } from "react/jsx-dev-runtime";
 import { blogData } from "@/components/blogs/blog";
 import { useState } from "react";
@@ -67,6 +68,7 @@ export default async function BlogView({
 }: {
   params: Promise<{ blogId: string }>;
 }) {
+  const baseUrl = "https://atul.life";
   const router = useRouter();
   const { blogId } = await params;
   const blog = blogData[blogId];
@@ -94,10 +96,11 @@ export default async function BlogView({
     description:
       blog.content.find((b) => b.type === "paragraph")?.content || blog.title,
     keywords: blog.tags.join(", "),
-    url: `https://atul.life/blog/${blogId}`,
+    url: `${baseUrl}/blog/${blogId}`,
+    image: [blog.image ? `${baseUrl}${blog.image}` : `${baseUrl}/ceo.jpg`],
     mainEntityOfPage: {
       "@type": "WebPage",
-      "@id": `https://atul.life/blog/${blogId}`,
+      "@id": `${baseUrl}/blog/${blogId}`,
     },
   };
 
@@ -157,6 +160,24 @@ export default async function BlogView({
               <span>By {blog.author}</span>
             </div>
           </motion.div>
+
+          {blog.image && (
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.3 }}
+              className="mt-8 overflow-hidden rounded-2xl border border-border bg-secondary/40"
+            >
+              <Image
+                src={blog.image}
+                alt={blog.title}
+                width={1600}
+                height={900}
+                priority
+                className="h-auto w-full object-cover"
+              />
+            </motion.div>
+          )}
         </div>
       </motion.div>
 

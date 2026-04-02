@@ -7,11 +7,131 @@ export const blogData: Record<
     date: string;
     readTime: string;
     author: string;
+    image?: string;
     content: ContentBlock[];
     videoUrl?: string;
     tags: string[];
   }
 > = {
+  "why-ai-cannot-replace-humans": {
+    title: "Why AI Cannot Replace Humans",
+    date: "2026-04-02",
+    readTime: "9 min read",
+    author: "Atul Shukla",
+    image: "/imagetest.jpg",
+    content: [
+      {
+        type: "paragraph",
+        content:
+          "AI can autocomplete code, summarize docs, and help us move faster. But speed is not the same as accountability.",
+      },
+      {
+        type: "paragraph",
+        content:
+          "I have watched engineers sit for 48 hours to isolate one ugly production bug. That work is exhausting, but it protects users. In the same time, an unchecked AI output can introduce hundreds or thousands of bad lines in one pass.",
+      },
+      {
+        type: "heading",
+        content: "The 48-Hour Debugging Reality",
+        level: 1,
+      },
+      {
+        type: "paragraph",
+        content:
+          "Real debugging is not just reading stack traces. It is understanding business rules, old migrations, hidden contracts, and why a tiny change can hurt real people.",
+      },
+      {
+        type: "list",
+        content: "What humans bring to hard debugging",
+        items: [
+          "Context memory across years of code decisions",
+          "Ownership when things break at 2 AM",
+          "Judgment to choose safety over speed",
+          "Ability to ask: what is the blast radius if this is wrong?",
+        ],
+      },
+      {
+        type: "heading",
+        content: "When AI Creates Velocity and Risk Together",
+        level: 1,
+      },
+      {
+        type: "paragraph",
+        content:
+          "AI can generate a lot of code very quickly. That is useful for scaffolding, but dangerous when teams treat generated code as correct by default.",
+      },
+      {
+        type: "list",
+        content: "Common failure pattern",
+        items: [
+          "A vague prompt produces a confident but incorrect implementation",
+          "The team ships without deep review because the output looks polished",
+          "Small logic bugs multiply across copied files and helpers",
+          "Production incidents appear in places no one manually reasoned about",
+        ],
+      },
+      {
+        type: "heading",
+        content: "Incidents Are Warnings, Not Memes",
+        level: 1,
+      },
+      {
+        type: "paragraph",
+        content:
+          "Community discussions around the Claude Code incident, the Axios incident, and similar failures point to the same lesson: vibe-coded products can look complete while hiding fragile assumptions.",
+      },
+      {
+        type: "paragraph",
+        content:
+          "Details differ in every incident, but the pattern repeats: too much trust in generated output, not enough system-level thinking, and weak rollback discipline.",
+      },
+      {
+        type: "heading",
+        content: "Where AI Helps and Where Humans Are Non-Negotiable",
+        level: 1,
+      },
+      {
+        type: "list",
+        content: "Practical boundary",
+        items: [
+          "**AI is great for:** boilerplate, drafting tests, refactoring suggestions, and exploring options quickly",
+          "**Humans are essential for:** architecture decisions, risk trade-offs, incident response, ethics, and final production accountability",
+          "**Rule of thumb:** use AI to accelerate thinking, not to replace thinking",
+        ],
+      },
+      {
+        type: "heading",
+        content: "How to Use AI Without Losing Reliability",
+        level: 1,
+      },
+      {
+        type: "list",
+        content: "Team checklist",
+        items: [
+          "Require human review for every AI-generated change in critical paths",
+          "Add tests before merge, not after incidents",
+          "Use small PRs so bugs do not hide in giant generated diffs",
+          "Run chaos drills and rollback rehearsals regularly",
+          "Track defect origin: human-written vs AI-generated",
+          "Reward engineers for preventing incidents, not just shipping faster",
+        ],
+      },
+      { type: "heading", content: "Final Thought", level: 1 },
+      {
+        type: "paragraph",
+        content:
+          "AI will keep getting better, and that is good for engineering. But software is still a human responsibility business. Users do not care who wrote the bug; they care who protects them when things fail.",
+      },
+    ],
+    tags: [
+      "AI",
+      "Software Engineering",
+      "Reliability",
+      "Incident Response",
+      "Human Judgment",
+      "Vibe Coding",
+    ],
+  },
   "database-sharding-strategies": {
     title:
       "Database Sharding Strategies: A Practical Guide with PostgreSQL and Cloud Spanner",
