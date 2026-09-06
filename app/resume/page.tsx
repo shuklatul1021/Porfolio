@@ -111,7 +111,7 @@ export default function ResumePage() {
               }`}
             >
               <iframe
-                src="/Atul%20Shukla%20(10).pdf"
+                src="/Atul_Shukla_Resume_A.pdf"
                 title="Atul Shukla Resume"
                 className="w-full h-full border-0"
               />
